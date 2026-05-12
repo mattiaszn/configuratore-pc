@@ -1,0 +1,30 @@
+{
+  "name": "configuratore-pc",
+  "version": "1.0.0",
+  "description": "Configuratore PC - Tesina Mattia Sznicer - ENAIP Mantova 2025/2026",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "configuratore",
+    "pc",
+    "nodejs",
+    "ejs"
+  ],
+  "author": "Mattia Sznicer",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.1",
+    "mongoose": "^9.6.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

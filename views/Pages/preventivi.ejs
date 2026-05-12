@@ -1,0 +1,295 @@
+<!-- Page Content -->
+<div class="content container-fluid">
+
+  <div class="page-header">
+    <div class="row align-items-center">
+      <div class="col">
+        <h3 class="page-title"><i class="ti ti-files me-2"></i>Preventivi Salvati</h3>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item active">Preventivi</li>
+        </ul>
+      </div>
+      <div class="col-auto">
+        <a href="/configuratore" class="btn btn-primary">
+          <i class="ti ti-plus me-2"></i>Nuovo Preventivo
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Barra Filtri ─────────────────────────────────── -->
+  <div class="card mb-3">
+    <div class="card-body py-3">
+      <div class="row g-2 align-items-center">
+
+        <!-- Ricerca testo libero -->
+        <div class="col-12 col-md-4">
+          <div class="input-group">
+            <span class="input-group-text"><i class="ti ti-search"></i></span>
+            <input type="text" id="filtro-testo" class="form-control"
+                   placeholder="N° preventivo, cliente…">
+            <button class="btn btn-outline-secondary" id="btn-reset-testo" title="Cancella">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro Profilo -->
+        <div class="col-6 col-md-2">
+          <select id="filtro-profilo" class="form-select">
+            <option value="">Tutti i profili</option>
+            <option value="gaming">🎮 Gaming</option>
+            <option value="ufficio">💼 Ufficio</option>
+            <option value="studio">📚 Studio</option>
+            <option value="creativo">🎨 Creativo</option>
+          </select>
+        </div>
+
+        <!-- Filtro Stato -->
+        <div class="col-6 col-md-2">
+          <select id="filtro-stato" class="form-select">
+            <option value="">Tutti gli stati</option>
+            <option value="bozza">Bozza</option>
+            <option value="inviato">Inviato</option>
+            <option value="accettato">Accettato</option>
+            <option value="rifiutato">Rifiutato</option>
+          </select>
+        </div>
+
+        <!-- Filtro Data Da -->
+        <div class="col-6 col-md-2">
+          <input type="date" id="filtro-da" class="form-control" title="Data da">
+        </div>
+
+        <!-- Filtro Data A -->
+        <div class="col-6 col-md-2">
+          <input type="date" id="filtro-a" class="form-control" title="Data a">
+        </div>
+
+      </div>
+
+      <!-- Riga risultati + reset -->
+      <div class="d-flex align-items-center justify-content-between mt-2">
+        <small class="text-muted">
+          Risultati: <strong id="contatore-filtrati">0</strong>
+          su <strong id="contatore-totale">0</strong> preventivi
+        </small>
+        <button class="btn btn-outline-secondary btn-sm" id="btn-reset-filtri">
+          <i class="ti ti-filter-off me-1"></i>Azzera filtri
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabella ──────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="sortable" data-col="numero" style="cursor:pointer;">
+                N° Preventivo <i class="ti ti-selector ms-1 text-muted"></i>
+              </th>
+              <th class="sortable" data-col="cliente" style="cursor:pointer;">
+                Cliente <i class="ti ti-selector ms-1 text-muted"></i>
+              </th>
+              <th>Profilo</th>
+              <th class="sortable text-end" data-col="totale" style="cursor:pointer;">
+                Totale <i class="ti ti-selector ms-1 text-muted"></i>
+              </th>
+              <th>Stato</th>
+              <th class="sortable" data-col="data" style="cursor:pointer;">
+                Data <i class="ti ti-selector ms-1 text-muted"></i>
+              </th>
+              <th class="text-center">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="tabella-preventivi">
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">
+                <div class="spinner-border spinner-border-sm me-2"></div>Caricamento…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const BADGE = { bozza:'secondary', inviato:'info', accettato:'success', rifiutato:'danger' };
+  const ICONE = { gaming:'🎮', ufficio:'💼', studio:'📚', creativo:'🎨' };
+
+  let tuttiPreventivi = [];
+  let sortCol = 'data';
+  let sortDir = -1; // -1 = desc, 1 = asc
+
+  // ── Carica dati ───────────────────────────────────────
+  async function caricaPreventivi() {
+    const res  = await fetch('/api/preventivi');
+    tuttiPreventivi = await res.json();
+    document.getElementById('contatore-totale').textContent = tuttiPreventivi.length;
+    applicaFiltri();
+  }
+
+  // ── Applica filtri + ordinamento ──────────────────────
+  function applicaFiltri() {
+    const testo   = document.getElementById('filtro-testo').value.trim().toLowerCase();
+    const profilo = document.getElementById('filtro-profilo').value;
+    const stato   = document.getElementById('filtro-stato').value;
+    const da      = document.getElementById('filtro-da').value;
+    const a       = document.getElementById('filtro-a').value;
+
+    let risultati = tuttiPreventivi.filter(p => {
+      const cliente = p.cliente ? `${p.cliente.cognome} ${p.cliente.nome}`.toLowerCase() : '';
+      const numero  = (p.numero || '').toLowerCase();
+
+      // Testo libero (numero o cliente)
+      if (testo && !numero.includes(testo) && !cliente.includes(testo)) return false;
+
+      // Profilo
+      if (profilo && p.profilo !== profilo) return false;
+
+      // Stato
+      if (stato && p.stato !== stato) return false;
+
+      // Data da
+      if (da && new Date(p.createdAt) < new Date(da)) return false;
+
+      // Data a (fine giornata)
+      if (a) {
+        const fineGiorno = new Date(a);
+        fineGiorno.setHours(23, 59, 59);
+        if (new Date(p.createdAt) > fineGiorno) return false;
+      }
+
+      return true;
+    });
+
+    // Ordinamento
+    risultati.sort((a, b) => {
+      let va, vb;
+      switch (sortCol) {
+        case 'numero':
+          va = a.numero || ''; vb = b.numero || '';
+          return va.localeCompare(vb) * sortDir;
+        case 'cliente':
+          va = a.cliente ? `${a.cliente.cognome} ${a.cliente.nome}` : '';
+          vb = b.cliente ? `${b.cliente.cognome} ${b.cliente.nome}` : '';
+          return va.localeCompare(vb) * sortDir;
+        case 'totale':
+          return ((a.totale || 0) - (b.totale || 0)) * sortDir;
+        case 'data':
+        default:
+          return (new Date(a.createdAt) - new Date(b.createdAt)) * sortDir;
+      }
+    });
+
+    document.getElementById('contatore-filtrati').textContent = risultati.length;
+    renderTabella(risultati);
+  }
+
+  // ── Render tabella ────────────────────────────────────
+  function renderTabella(dati) {
+    const tbody = document.getElementById('tabella-preventivi');
+
+    if (dati.length === 0) {
+      tbody.innerHTML = `
+        <tr><td colspan="7" class="text-center py-5 text-muted">
+          <i class="ti ti-search-off fs-24 d-block mb-2"></i>
+          Nessun preventivo trovato con i filtri selezionati.
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = dati.map(p => {
+      const cliente = p.cliente ? `${p.cliente.cognome} ${p.cliente.nome}` : '—';
+      const data_   = new Date(p.createdAt).toLocaleDateString('it-IT');
+      const colore  = BADGE[p.stato] || 'secondary';
+      const icona   = ICONE[p.profilo] || '';
+      return `
+        <tr style="cursor:pointer;" onclick="window.location='/preventivi/${p._id}'">
+          <td><span class="fw-bold text-primary">${p.numero}</span></td>
+          <td>${cliente}</td>
+          <td>
+            <span class="badge bg-light text-dark">
+              ${icona} ${p.profilo ? p.profilo.charAt(0).toUpperCase() + p.profilo.slice(1) : '—'}
+            </span>
+          </td>
+          <td class="text-end fw-semibold">€${p.totale}</td>
+          <td><span class="badge bg-${colore}">${p.stato}</span></td>
+          <td><small class="text-muted">${data_}</small></td>
+          <td class="text-center" onclick="event.stopPropagation()">
+            <a href="/preventivi/${p._id}" class="btn btn-sm btn-outline-primary me-1" title="Apri">
+              <i class="ti ti-eye"></i>
+            </a>
+            <button class="btn btn-sm btn-outline-danger"
+                    onclick="eliminaPreventivo('${p._id}','${p.numero}')" title="Elimina">
+              <i class="ti ti-trash"></i>
+            </button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ── Ordinamento colonne ───────────────────────────────
+  document.querySelectorAll('.sortable').forEach(th => {
+    th.addEventListener('click', function () {
+      const col = this.dataset.col;
+      if (sortCol === col) {
+        sortDir *= -1;
+      } else {
+        sortCol = col;
+        sortDir = col === 'data' ? -1 : 1;
+      }
+      // Aggiorna icone header
+      document.querySelectorAll('.sortable i').forEach(i => {
+        i.className = 'ti ti-selector ms-1 text-muted';
+      });
+      const icon = this.querySelector('i');
+      icon.className = `ti ${sortDir === 1 ? 'ti-sort-ascending' : 'ti-sort-descending'} ms-1 text-primary`;
+
+      applicaFiltri();
+    });
+  });
+
+  // ── Listeners filtri ──────────────────────────────────
+  let debounce = null;
+  document.getElementById('filtro-testo').addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(applicaFiltri, 250);
+  });
+  document.getElementById('filtro-profilo').addEventListener('change', applicaFiltri);
+  document.getElementById('filtro-stato').addEventListener('change', applicaFiltri);
+  document.getElementById('filtro-da').addEventListener('change', applicaFiltri);
+  document.getElementById('filtro-a').addEventListener('change', applicaFiltri);
+
+  // Reset testo
+  document.getElementById('btn-reset-testo').addEventListener('click', () => {
+    document.getElementById('filtro-testo').value = '';
+    applicaFiltri();
+  });
+
+  // Reset tutti i filtri
+  document.getElementById('btn-reset-filtri').addEventListener('click', () => {
+    document.getElementById('filtro-testo').value   = '';
+    document.getElementById('filtro-profilo').value = '';
+    document.getElementById('filtro-stato').value   = '';
+    document.getElementById('filtro-da').value      = '';
+    document.getElementById('filtro-a').value       = '';
+    applicaFiltri();
+  });
+
+  // ── Elimina ───────────────────────────────────────────
+  async function eliminaPreventivo(id, numero) {
+    if (!confirm(`Eliminare il preventivo ${numero}?\nOperazione non reversibile.`)) return;
+    await fetch(`/api/preventivi/${id}`, { method: 'DELETE' });
+    caricaPreventivi();
+  }
+
+  // ── Init ──────────────────────────────────────────────
+  caricaPreventivi();
+</script>

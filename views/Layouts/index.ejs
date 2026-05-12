@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="it">
+  <%- include('./head') %>
+  <body>
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Header -->
+      <%- include('./header') %>
+      <!-- /Header -->
+
+      <!-- Sidebar -->
+      <%- include('./sidebar') %>
+      <!-- /Sidebar -->
+
+      <!-- Page Wrapper -->
+      <div class="page-wrapper">
+        <% if (typeof prevId === 'undefined') { var prevId = ''; } %>
+        <%- include('../Pages/' + page_path) %>
+      </div>
+      <!-- /Page Wrapper -->
+    </div>
+    <!-- /Main Wrapper -->
+
+    <%- include('./script') %>
+  </body>
+</html>

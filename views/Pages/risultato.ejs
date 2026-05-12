@@ -1,0 +1,470 @@
+<!-- Page Content -->
+<div class="content container-fluid">
+
+  <div class="page-header">
+    <div class="row align-items-center">
+      <div class="col">
+        <h3 class="page-title"><i class="ti ti-list-check me-2"></i>Riepilogo Configurazione</h3>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/configuratore">Configuratore</a></li>
+          <li class="breadcrumb-item active">Riepilogo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="alert-vuota" class="alert alert-warning" style="display:none;">
+    <i class="ti ti-alert-triangle me-2"></i>
+    Nessuna configurazione trovata. <a href="/configuratore">Torna al configuratore</a>.
+  </div>
+
+  <div id="sezione-riepilogo">
+
+    <!-- Profilo -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="card-title mb-0"><i class="ti ti-user-cog me-2"></i>Profilo d'uso</h5>
+      </div>
+      <div class="card-body">
+        <h4 id="profilo-nome" class="fw-bold text-primary mb-0">—</h4>
+      </div>
+    </div>
+
+    <!-- BLOCCO 1 — COMPATIBILITÀ HARDWARE -->
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-plug-connected me-2"></i>Compatibilità Hardware</h5>
+        <span id="badge-compatibilita" class="badge fs-13 px-3 py-2">—</span>
+      </div>
+      <div class="card-body">
+        <div id="verdetto-compatibilita" class="alert mb-3"></div>
+        <div class="row g-3" id="checks-compatibilita"></div>
+      </div>
+    </div>
+
+    <!-- BLOCCO 2 — ANALISI PRESTAZIONI -->
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-shield-check me-2"></i>Analisi Prestazioni</h5>
+        <span id="badge-globale" class="badge fs-13 px-3 py-2">—</span>
+      </div>
+      <div class="card-body">
+        <div id="verdetto-box" class="alert mb-4"></div>
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold small">Punteggio configurazione</span>
+            <span class="fw-bold" id="label-punteggio">0 / 100</span>
+          </div>
+          <div class="progress" style="height:12px;border-radius:8px;">
+            <div id="barra-punteggio" class="progress-bar" role="progressbar"
+                 style="width:0%;border-radius:8px;transition:width 1s ease;"></div>
+          </div>
+        </div>
+        <div class="row g-3" id="dettaglio-analisi"></div>
+        <div id="box-suggerimenti" class="mt-4 d-none">
+          <h6 class="fw-semibold mb-2"><i class="ti ti-bulb me-2 text-warning"></i>Suggerimenti prestazioni</h6>
+          <ul class="list-group" id="lista-suggerimenti"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabella componenti -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="card-title mb-0"><i class="ti ti-cpu me-2"></i>Componenti selezionati</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Categoria</th>
+                <th>Componente</th>
+                <th class="text-end">Prezzo</th>
+                <th class="text-center">Prestazioni</th>
+                <th class="text-center">Acquisto / Azione</th>
+              </tr>
+            </thead>
+            <tbody id="tabella-componenti"></tbody>
+            <tfoot class="table-light">
+              <tr>
+                <th colspan="4" class="text-end">Totale</th>
+                <th class="text-end text-primary fs-16" id="totale-finale">€0</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-3 justify-content-between mb-5">
+      <a href="/configuratore" class="btn btn-outline-secondary btn-lg">
+        <i class="ti ti-arrow-left me-2"></i>Modifica configurazione
+      </a>
+      <a href="/preventivo" class="btn btn-primary btn-lg px-5" id="btn-vai-preventivo">
+        <i class="ti ti-file-invoice me-2"></i>Genera Preventivo →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  COSTANTI
+// ═══════════════════════════════════════════════════════════
+const CATEGORIE = ['cpu','motherboard','gpu','ram','storage','psu','case'];
+const ETICHETTE = {
+  cpu:'🔲 Processore (CPU)', motherboard:'🖥️ Scheda Madre',
+  gpu:'🎮 Scheda Video (GPU)', ram:'💾 Memoria RAM',
+  storage:'💿 Archiviazione', psu:'⚡ Alimentatore', case:'📦 Case',
+};
+const ANCORA_CAT = {
+  cpu:'#cpu', motherboard:'#motherboard', gpu:'#gpu',
+  ram:'#ram', storage:'#storage', psu:'#psu', case:'#case',
+};
+
+// ═══════════════════════════════════════════════════════════
+//  COMPATIBILITÀ HARDWARE
+// ═══════════════════════════════════════════════════════════
+const SOCKET_COMPAT = {
+  'LGA1700':['LGA1700'], 'LGA1200':['LGA1200'],
+  'AM5':['AM5'], 'AM4':['AM4'], 'TR4':['TR4'],
+};
+const CHIPSET_RAM_TYPE = {
+  'Z790':'DDR5','X670E':'DDR5','X670':'DDR5','B650':'DDR5',
+  'Z690':null,'B660':'DDR4','B450':'DDR4','X570':'DDR4',
+};
+const MB_RAM_TYPE = { 'AM5':'DDR5','LGA1700':null };
+const CONSUMO_CPU = {
+  'Intel Core i3-13100':60,'Intel Core i5-13600K':125,'Intel Core i7-13700K':253,
+  'Intel Core i9-13900K':253,'AMD Ryzen 5 7600':65,'AMD Ryzen 7 7700X':105,
+  'AMD Ryzen 9 7900X':170,'AMD Ryzen 5 5600G':65,
+};
+const CONSUMO_GPU = {
+  'NVIDIA GTX 1650':75,'NVIDIA RTX 3060':170,'NVIDIA RTX 4070':200,
+  'NVIDIA RTX 4080 Super':320,'AMD RX 6600':132,'AMD RX 7800 XT':263,'Intel Arc A770':225,
+};
+const CASE_MB_COMPAT = {
+  'ATX Full':['ATX','Micro-ATX','Mini-ITX'],
+  'ATX':['ATX','Micro-ATX','Mini-ITX'],
+  'Micro-ATX':['Micro-ATX','Mini-ITX'],
+  'Mini-ITX':['Mini-ITX'],
+};
+
+function controllaCompatibilita(cfg) {
+  const checks = [];
+  const cpu=cfg.cpu, mb=cfg.motherboard, ram=cfg.ram, psu=cfg.psu, gpu=cfg.gpu, cs=cfg.case;
+
+  // 1. Socket CPU ↔ MB
+  if (cpu && mb) {
+    const sCPU=cpu.socket||'', sMB=mb.socket_mb||'';
+    if (!sCPU||!sMB) {
+      checks.push({titolo:'CPU ↔ Scheda Madre (Socket)',esito:'warning',icona:'ti-alert-triangle',msg:'Dati socket mancanti. Verifica manualmente.'});
+    } else if (SOCKET_COMPAT[sCPU]?.includes(sMB)) {
+      checks.push({titolo:'CPU ↔ Scheda Madre (Socket)',esito:'ok',icona:'ti-circle-check',msg:`✅ Compatibili — entrambi usano socket <strong>${sCPU}</strong>.`});
+    } else {
+      checks.push({titolo:'CPU ↔ Scheda Madre (Socket)',esito:'errore',icona:'ti-circle-x',msg:`❌ INCOMPATIBILI — <strong>${cpu.nome}</strong> usa socket <strong>${sCPU}</strong>, ma <strong>${mb.nome}</strong> richiede socket <strong>${sMB}</strong>. Non è possibile montare questa CPU su questa scheda madre.`});
+    }
+  } else {
+    checks.push({titolo:'CPU ↔ Scheda Madre (Socket)',esito:'warning',icona:'ti-alert-triangle',msg:cpu?'Seleziona una scheda madre.':'Seleziona una CPU.'});
+  }
+
+  // 2. RAM ↔ MB (DDR)
+  if (ram && mb) {
+    const chipset=mb.chipset||'', socketMB=mb.socket_mb||'';
+    const isDDR5=ram.nome?.includes('DDR5'), isDDR4=ram.nome?.includes('DDR4');
+    const tipo=CHIPSET_RAM_TYPE[chipset]||MB_RAM_TYPE[socketMB]||null;
+    if (!tipo) {
+      checks.push({titolo:'RAM ↔ Scheda Madre (DDR)',esito:'warning',icona:'ti-alert-triangle',msg:`Verifica manualmente se <strong>${mb.nome}</strong> supporta ${isDDR5?'DDR5':'DDR4'}.`});
+    } else if ((tipo==='DDR5'&&isDDR5)||(tipo==='DDR4'&&isDDR4)) {
+      checks.push({titolo:'RAM ↔ Scheda Madre (DDR)',esito:'ok',icona:'ti-circle-check',msg:`✅ Compatibili — <strong>${mb.nome}</strong> supporta <strong>${tipo}</strong> e la RAM selezionata è ${tipo}.`});
+    } else {
+      const tipoRam=isDDR5?'DDR5':isDDR4?'DDR4':'sconosciuta';
+      checks.push({titolo:'RAM ↔ Scheda Madre (DDR)',esito:'errore',icona:'ti-circle-x',msg:`❌ INCOMPATIBILI — <strong>${mb.nome}</strong> (chipset ${chipset}) supporta solo <strong>${tipo}</strong>, ma hai selezionato RAM <strong>${tipoRam}</strong>.`});
+    }
+  } else {
+    checks.push({titolo:'RAM ↔ Scheda Madre (DDR)',esito:'warning',icona:'ti-alert-triangle',msg:ram?'Seleziona una scheda madre.':'Seleziona una RAM.'});
+  }
+
+  // 3. PSU wattaggio
+  if (psu) {
+    const wPSU=psu.watt||0, wCPU=cpu?(CONSUMO_CPU[cpu.nome]||Math.round(cpu.prezzo*0.3)):0;
+    const wGPU=gpu?(CONSUMO_GPU[gpu.nome]||Math.round(gpu.prezzo*0.35)):0, wBase=80;
+    const tot=wCPU+wGPU+wBase, marg=Math.round((wPSU/tot)*100);
+    if (wPSU>=tot&&marg>=120) {
+      checks.push({titolo:'Alimentatore (PSU) — Wattaggio',esito:'ok',icona:'ti-circle-check',msg:`✅ Sufficiente — Consumo stimato: ~<strong>${tot}W</strong> (CPU ${wCPU}W + GPU ${wGPU}W + sistema ${wBase}W). PSU da <strong>${wPSU}W</strong> con margine del ${marg-100}%.`});
+    } else if (wPSU>=tot) {
+      checks.push({titolo:'Alimentatore (PSU) — Wattaggio',esito:'warning',icona:'ti-alert-triangle',msg:`⚠️ Margine ridotto — Consumo stimato: ~<strong>${tot}W</strong>. PSU da <strong>${wPSU}W</strong> con margine del ${marg-100}%. Consigliato almeno 20%.`});
+    } else {
+      checks.push({titolo:'Alimentatore (PSU) — Wattaggio',esito:'errore',icona:'ti-circle-x',msg:`❌ INSUFFICIENTE — Consumo stimato: ~<strong>${tot}W</strong> (CPU ${wCPU}W + GPU ${wGPU}W + sistema ${wBase}W), ma il PSU è da soli <strong>${wPSU}W</strong>. Scegli un PSU da almeno ${tot+100}W.`});
+    }
+  } else {
+    checks.push({titolo:'Alimentatore (PSU) — Wattaggio',esito:'warning',icona:'ti-alert-triangle',msg:'Seleziona un alimentatore.'});
+  }
+
+  // 4. Case ↔ MB formato
+  if (cs && mb) {
+    const fCase=cs.formato||'', fMB=mb.formato_mb||'';
+    if (!fCase||!fMB) {
+      checks.push({titolo:'Case ↔ Scheda Madre (Formato)',esito:'warning',icona:'ti-alert-triangle',msg:'Dati formato mancanti. Verifica manualmente.'});
+    } else if (CASE_MB_COMPAT[fCase]?.includes(fMB)) {
+      checks.push({titolo:'Case ↔ Scheda Madre (Formato)',esito:'ok',icona:'ti-circle-check',msg:`✅ Compatibili — Case <strong>${fCase}</strong> supporta schede madre <strong>${fMB}</strong>.`});
+    } else {
+      checks.push({titolo:'Case ↔ Scheda Madre (Formato)',esito:'errore',icona:'ti-circle-x',msg:`❌ INCOMPATIBILI — Il case <strong>${cs.nome}</strong> (${fCase}) non supporta la scheda madre <strong>${mb.nome}</strong> (${fMB}). Scegli un case più grande o una MB di formato diverso.`});
+    }
+  } else {
+    checks.push({titolo:'Case ↔ Scheda Madre (Formato)',esito:'warning',icona:'ti-alert-triangle',msg:cs?'Seleziona una scheda madre.':'Seleziona un case.'});
+  }
+
+  return checks;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PRESTAZIONI
+// ═══════════════════════════════════════════════════════════
+const REQUISITI = {
+  gaming:   {cpu:{min:230,ottimo:350,nome_min:'AMD Ryzen 5 7600 o sup.',nome_ott:'i7/Ryzen 7 o sup.'},motherboard:{min:200,ottimo:300,nome_min:'B650/Z790',nome_ott:'Z790/X670E'},gpu:{min:300,ottimo:480,nome_min:'RTX 3060/RX 6600 o sup.',nome_ott:'RTX 4070/RX 7800 XT'},ram:{min:58,ottimo:88,nome_min:'16GB DDR4',nome_ott:'16GB DDR5 o 32GB DDR4'},storage:{min:58,ottimo:95,nome_min:'SSD NVMe 500GB',nome_ott:'SSD NVMe 1TB'},psu:{min:95,ottimo:115,nome_min:'650W Gold',nome_ott:'750W Gold'},case:{min:85,ottimo:110,nome_min:'ATX Mid Tower',nome_ott:'ATX airflow'}},
+  creativo: {cpu:{min:350,ottimo:480,nome_min:'i7/Ryzen 7 o sup.',nome_ott:'i9/Ryzen 9 o sup.'},motherboard:{min:200,ottimo:310,nome_min:'B650/Z790',nome_ott:'X670E/Z790 AORUS'},gpu:{min:480,ottimo:620,nome_min:'RX 7800 XT o sup.',nome_ott:'RTX 4070 o sup.'},ram:{min:98,ottimo:148,nome_min:'32GB DDR4',nome_ott:'32GB DDR5 o 64GB'},storage:{min:95,ottimo:175,nome_min:'SSD NVMe 1TB',nome_ott:'SSD NVMe 2TB'},psu:{min:115,ottimo:195,nome_min:'750W Gold',nome_ott:'850W+ Platinum'},case:{min:90,ottimo:140,nome_min:'ATX Mid Tower',nome_ott:'ATX Full Tower'}},
+  ufficio:  {cpu:{min:120,ottimo:230,nome_min:'i3-13100 o sup.',nome_ott:'Ryzen 5 7600 o sup.'},motherboard:{min:85,ottimo:130,nome_min:'B450 o sup.',nome_ott:'B660 o sup.'},gpu:{min:0,ottimo:170,nome_min:'GPU integrata ok',nome_ott:'GTX 1650 o sup.'},ram:{min:32,ottimo:58,nome_min:'8GB DDR4',nome_ott:'16GB DDR4'},storage:{min:28,ottimo:58,nome_min:'SSD SATA 256GB',nome_ott:'SSD NVMe 500GB'},psu:{min:38,ottimo:55,nome_min:'450W Bronze',nome_ott:'550W Bronze'},case:{min:40,ottimo:90,nome_min:'Micro-ATX',nome_ott:'Mid Tower'}},
+  studio:   {cpu:{min:120,ottimo:150,nome_min:'i3 o Ryzen 5 5600G',nome_ott:'Ryzen 5 5600G o sup.'},motherboard:{min:85,ottimo:130,nome_min:'B450 o sup.',nome_ott:'B660 o sup.'},gpu:{min:0,ottimo:170,nome_min:'GPU integrata ok',nome_ott:'GTX 1650 o sup.'},ram:{min:32,ottimo:58,nome_min:'8GB DDR4',nome_ott:'16GB DDR4'},storage:{min:28,ottimo:58,nome_min:'SSD 256GB',nome_ott:'SSD NVMe 500GB'},psu:{min:38,ottimo:55,nome_min:'450W Bronze',nome_ott:'550W Bronze'},case:{min:40,ottimo:90,nome_min:'Micro-ATX',nome_ott:'Mid Tower'}},
+};
+
+function valutaComponente(cat, comp, profilo) {
+  const req = REQUISITI[profilo]?.[cat];
+  if (!req) return {livello:'ottimo',punteggio:100,messaggio:'Nessun requisito definito.'};
+  if (!comp) return {livello:'inadeguato',punteggio:0,messaggio:`Non selezionato. Minimo: ${req.nome_min}.`};
+  const p = comp.prezzo||0;
+  if (cat==='gpu'&&req.min===0&&p===0) return {livello:'adeguato',punteggio:70,messaggio:'GPU integrata sufficiente.'};
+  if (p>=req.ottimo) return {livello:'ottimo',punteggio:Math.min(100,Math.round(80+((p-req.ottimo)/req.ottimo)*20)),messaggio:`Eccellente. Consigliato: ${req.nome_ott}`};
+  if (p>=req.min)    return {livello:'adeguato',punteggio:Math.round(50+((p-req.min)/Math.max(1,req.ottimo-req.min))*29),messaggio:`Sufficiente. Per risultati migliori: ${req.nome_ott}`};
+  return {livello:'inadeguato',punteggio:Math.round((p/Math.max(1,req.min))*49),messaggio:`Non adeguato. Minimo: ${req.nome_min}`};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+const cfg = JSON.parse(sessionStorage.getItem('configurazione') || '{}');
+
+if (!cfg.profilo) {
+  document.getElementById('alert-vuota').style.display = 'block';
+  document.getElementById('sezione-riepilogo').style.display = 'none';
+} else {
+  document.getElementById('profilo-nome').textContent =
+    cfg.profilo.charAt(0).toUpperCase() + cfg.profilo.slice(1);
+
+  // ── BLOCCO 1: Compatibilità ──────────────────────────
+  const checks   = controllaCompatibilita(cfg);
+  const nErrori  = checks.filter(c => c.esito==='errore').length;
+  const nWarning = checks.filter(c => c.esito==='warning').length;
+  const checksDiv = document.getElementById('checks-compatibilita');
+  const verdComp  = document.getElementById('verdetto-compatibilita');
+  const badgeComp = document.getElementById('badge-compatibilita');
+
+  // Link diretti ai componenti da correggere
+  const CHECK_ANCORA = {
+    'CPU ↔ Scheda Madre (Socket)':    [['#cpu','CPU'],['#motherboard','Scheda Madre']],
+    'RAM ↔ Scheda Madre (DDR)':       [['#ram','RAM'],['#motherboard','Scheda Madre']],
+    'Alimentatore (PSU) — Wattaggio': [['#psu','Alimentatore']],
+    'Case ↔ Scheda Madre (Formato)':  [['#case','Case'],['#motherboard','Scheda Madre']],
+  };
+
+  if (nErrori > 0) {
+    const linksCorreggi = checks
+      .filter(ch => ch.esito==='errore')
+      .flatMap(ch => (CHECK_ANCORA[ch.titolo]||[]).map(([anchor,label]) =>
+        `<a href="/configuratore${anchor}" class="btn btn-danger btn-sm me-2 mb-1">
+           <i class="ti ti-arrow-back-up me-1"></i>Cambia ${label}
+         </a>`))
+      .join('');
+    verdComp.className  = 'alert alert-danger mb-3';
+    verdComp.innerHTML  = `
+      <div class="fw-bold mb-2">🚫 ATTENZIONE: ${nErrori} incompatibilità hardware rilevata/e!</div>
+      <p class="mb-3">I componenti in rosso <strong>NON possono funzionare insieme</strong>. Clicca il bottone del componente da sostituire per tornare alla sezione corretta del configuratore.</p>
+      <div>${linksCorreggi}</div>`;
+    badgeComp.className   = 'badge bg-danger fs-13 px-3 py-2';
+    badgeComp.textContent = `${nErrori} Incompatibilità`;
+    document.getElementById('btn-vai-preventivo').classList.add('disabled');
+  } else if (nWarning > 0) {
+    verdComp.className  = 'alert alert-warning mb-3';
+    verdComp.innerHTML  = `⚠️ Ci sono <strong>${nWarning} avviso/i</strong> da verificare. Controlla i dettagli qui sotto.`;
+    badgeComp.className = 'badge bg-warning text-dark fs-13 px-3 py-2';
+    badgeComp.textContent = `${nWarning} Avvisi`;
+  } else {
+    verdComp.className  = 'alert alert-success mb-3';
+    verdComp.innerHTML  = `✅ <strong>Tutti i componenti sono fisicamente compatibili!</strong> Nessun problema hardware rilevato.`;
+    badgeComp.className = 'badge bg-success fs-13 px-3 py-2';
+    badgeComp.textContent = 'Tutto compatibile';
+  }
+
+  // Card check compatibilità
+  const coloriCheck = {
+    ok:      {border:'border-success',badge:'bg-success',icona:'ti-circle-check'},
+    warning: {border:'border-warning',badge:'bg-warning text-dark',icona:'ti-alert-triangle'},
+    errore:  {border:'border-danger', badge:'bg-danger',icona:'ti-circle-x'},
+  };
+  checks.forEach(ch => {
+    const c = coloriCheck[ch.esito];
+    const ancora = CHECK_ANCORA[ch.titolo] || [];
+    const btCorreggi = ch.esito==='errore'
+      ? `<div class="mt-3 d-flex gap-2 flex-wrap">
+           ${ancora.map(([anchor,label]) =>
+             `<a href="/configuratore${anchor}" class="btn btn-danger btn-sm">
+                <i class="ti ti-arrow-back-up me-1"></i>Correggi ${label}
+              </a>`).join('')}
+         </div>`
+      : '';
+    const col = document.createElement('div');
+    col.className = 'col-12 col-md-6';
+    col.innerHTML = `
+      <div class="card border ${c.border} h-100">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold small">${ch.titolo}</span>
+            <span class="badge ${c.badge}"><i class="ti ${ch.icona} me-1"></i>${ch.esito==='ok'?'OK':ch.esito==='errore'?'Errore':'Attenzione'}</span>
+          </div>
+          <small>${ch.msg}</small>
+          ${btCorreggi}
+        </div>
+      </div>`;
+    checksDiv.appendChild(col);
+  });
+
+  // ── BLOCCO 2: Prestazioni ────────────────────────────
+  const CATEGORIE_PER_CHECK = {
+    'CPU ↔ Scheda Madre (Socket)':    ['cpu','motherboard'],
+    'RAM ↔ Scheda Madre (DDR)':       ['ram','motherboard'],
+    'Alimentatore (PSU) — Wattaggio': ['psu'],
+    'Case ↔ Scheda Madre (Formato)':  ['case','motherboard'],
+  };
+
+  const categorieIncompatibili = new Set();
+  checks.forEach(ch => {
+    if (ch.esito==='errore')
+      (CATEGORIE_PER_CHECK[ch.titolo]||[]).forEach(c => categorieIncompatibili.add(c));
+  });
+
+  let punteggioTotale=0;
+  const suggerimenti=[], risultati={};
+  CATEGORIE.forEach(cat => {
+    const val = valutaComponente(cat, cfg[cat]||null, cfg.profilo);
+    risultati[cat] = val;
+    punteggioTotale += categorieIncompatibili.has(cat) ? 0 : val.punteggio;
+    if (val.livello!=='ottimo' && !categorieIncompatibili.has(cat)) suggerimenti.push({cat,val});
+  });
+
+  const nComp  = CATEGORIE.length - categorieIncompatibili.size;
+  const pMedia = nComp>0 ? Math.round(punteggioTotale/nComp) : 0;
+
+  let verdetto,badgeClass,barraClass,verdettoBg;
+  if (categorieIncompatibili.size>0) {
+    verdetto=`🚫 Risolvi le <strong>${categorieIncompatibili.size} incompatibilità</strong> prima di valutare le prestazioni.`;
+    badgeClass='bg-danger';barraClass='bg-danger';verdettoBg='alert-danger';
+  } else if (Object.values(risultati).every(r=>r.livello==='ottimo')) {
+    verdetto=`🏆 Configurazione eccellente per il profilo <strong>${cfg.profilo.toUpperCase()}</strong>!`;
+    badgeClass='bg-success';barraClass='bg-success';verdettoBg='alert-success';
+  } else if (Object.values(risultati).every(r=>r.livello!=='inadeguato')) {
+    verdetto=`✅ Compatibile con <strong>${cfg.profilo.toUpperCase()}</strong>. Alcuni componenti migliorabili.`;
+    badgeClass='bg-warning text-dark';barraClass='bg-warning';verdettoBg='alert-warning';
+  } else {
+    const n=Object.values(risultati).filter(r=>r.livello==='inadeguato').length;
+    verdetto=`⚠️ ${n} componente/i sotto i requisiti minimi per <strong>${cfg.profilo.toUpperCase()}</strong>.`;
+    badgeClass='bg-danger';barraClass='bg-danger';verdettoBg='alert-danger';
+  }
+
+  document.getElementById('badge-globale').className   = `badge fs-13 px-3 py-2 ${badgeClass}`;
+  document.getElementById('badge-globale').textContent = categorieIncompatibili.size>0?`${categorieIncompatibili.size} Non compatibili`:`${pMedia}/100`;
+  document.getElementById('verdetto-box').className    = `alert ${verdettoBg} mb-4`;
+  document.getElementById('verdetto-box').innerHTML    = verdetto;
+  const barra = document.getElementById('barra-punteggio');
+  barra.className = `progress-bar ${barraClass}`;
+  document.getElementById('label-punteggio').textContent = categorieIncompatibili.size>0?'— / 100':`${pMedia} / 100`;
+  setTimeout(()=>{ barra.style.width=(categorieIncompatibili.size>0?0:pMedia)+'%'; },100);
+
+  // Card dettaglio per componente
+  const dettaglio = document.getElementById('dettaglio-analisi');
+  CATEGORIE.forEach(cat => {
+    const val=risultati[cat], comp=cfg[cat], incomp=categorieIncompatibili.has(cat);
+    const COLORI = {
+      ottimo:     {border:'border-success',badge:'bg-success',icon:'ti-circle-check',testo:'Ottimo'},
+      adeguato:   {border:'border-warning',badge:'bg-warning text-dark',icon:'ti-alert-triangle',testo:'Adeguato'},
+      inadeguato: {border:'border-danger', badge:'bg-danger',icon:'ti-circle-x',testo:'Inadeguato'},
+    };
+    const c = incomp ? {border:'border-dark',badge:'bg-dark',icon:'ti-plug-x',testo:'Non Compatibile'} : COLORI[val.livello];
+    const msg = incomp ? 'Componente coinvolto in un\'incompatibilità hardware.' : val.messaggio;
+    const barraCol = incomp?'bg-dark':c.badge.includes('warning')?'bg-warning':c.badge.includes('danger')?'bg-danger':'bg-success';
+    const btCorreggi = incomp
+      ? `<a href="/configuratore${ANCORA_CAT[cat]}" class="btn btn-dark btn-sm w-100 mt-2">
+           <i class="ti ti-arrow-back-up me-1"></i>Correggi questo componente →
+         </a>`
+      : '';
+    const col = document.createElement('div');
+    col.className = 'col-12 col-md-6 col-lg-4';
+    col.innerHTML = `
+      <div class="card border ${c.border} h-100 ${incomp?'opacity-75':''}">
+        <div class="card-body p-3 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="fw-semibold small">${ETICHETTE[cat]}</span>
+            <span class="badge ${c.badge}"><i class="ti ${c.icon} me-1"></i>${c.testo}</span>
+          </div>
+          <div class="fw-bold mb-1">${comp?comp.nome:'<span class="text-muted fst-italic">Non selezionato</span>'}</div>
+          <small class="text-muted flex-grow-1">${msg}</small>
+          <div class="progress mt-2" style="height:6px;border-radius:4px;">
+            <div class="progress-bar ${barraCol}" style="width:${incomp?0:val.punteggio}%;border-radius:4px;"></div>
+          </div>
+          <div class="text-end mt-1"><small class="text-muted">${incomp?'—':val.punteggio+'/100'}</small></div>
+          ${btCorreggi}
+        </div>
+      </div>`;
+    dettaglio.appendChild(col);
+  });
+
+  // Suggerimenti
+  if (suggerimenti.length>0) {
+    document.getElementById('box-suggerimenti').classList.remove('d-none');
+    const lista = document.getElementById('lista-suggerimenti');
+    suggerimenti.forEach(({cat,val}) => {
+      const req=REQUISITI[cfg.profilo]?.[cat];
+      const li=document.createElement('li');
+      li.className=`list-group-item list-group-item-${val.livello==='inadeguato'?'danger':'warning'}`;
+      li.innerHTML=`<strong>${val.livello==='inadeguato'?'❌':'⚠️'} ${ETICHETTE[cat]}:</strong>
+        ${val.livello==='inadeguato'?`Sostituire con almeno <strong>${req?.nome_min}</strong>.`:`Per risultati ottimali: <strong>${req?.nome_ott}</strong>.`}`;
+      lista.appendChild(li);
+    });
+  }
+
+  // Tabella componenti
+  const tbody=document.getElementById('tabella-componenti');
+  let totale=0;
+  CATEGORIE.forEach(cat => {
+    const comp=cfg[cat], val=risultati[cat], incomp=categorieIncompatibili.has(cat);
+    const tr=document.createElement('tr');
+    const badgeTab = incomp
+      ? `<span class="badge bg-dark"><i class="ti ti-plug-x me-1"></i>Non Compatibile</span>`
+      : {ottimo:`<span class="badge bg-success">✅ Ottimo</span>`,adeguato:`<span class="badge bg-warning text-dark">⚠️ Adeguato</span>`,inadeguato:`<span class="badge bg-danger">❌ Inadeguato</span>`}[val.livello];
+
+    if (comp) {
+      totale+=comp.prezzo;
+      const azioneCell = incomp
+        ? `<td class="text-center"><a href="/configuratore${ANCORA_CAT[cat]}" class="btn btn-dark btn-sm"><i class="ti ti-arrow-back-up me-1"></i>Correggi</a></td>`
+        : comp.amazon_url
+          ? `<td class="text-center"><a href="${comp.amazon_url}" target="_blank" class="btn btn-warning btn-sm"><i class="ti ti-brand-amazon me-1"></i>Amazon</a></td>`
+          : `<td class="text-center text-muted">—</td>`;
+      tr.innerHTML=`
+        <td><span class="badge bg-light text-dark">${ETICHETTE[cat]}</span></td>
+        <td class="fw-medium">${comp.nome}</td>
+        <td class="text-end">€${comp.prezzo}</td>
+        <td class="text-center">${badgeTab}</td>
+        ${azioneCell}`;
+    } else {
+      tr.innerHTML=`
+        <td><span class="badge bg-light text-dark">${ETICHETTE[cat]}</span></td>
+        <td class="text-muted fst-italic">Non selezionato</td>
+        <td class="text-end text-muted">—</td>
+        <td class="text-center"><span class="badge bg-danger">❌ Mancante</span></td>
+        <td class="text-center"><a href="/configuratore${ANCORA_CAT[cat]}" class="btn btn-outline-primary btn-sm"><i class="ti ti-plus me-1"></i>Aggiungi</a></td>`;
+    }
+    tbody.appendChild(tr);
+  });
+  document.getElementById('totale-finale').textContent=`€${totale}`;
+}
+</script>

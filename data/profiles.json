@@ -1,0 +1,30 @@
+[
+  {
+    "id": "gaming",
+    "nome": "Gaming",
+    "descrizione": "PC ottimizzato per i videogiochi",
+    "icona": "🎮",
+    "budget_consigliato": 1500
+  },
+  {
+    "id": "ufficio",
+    "nome": "Ufficio",
+    "descrizione": "PC per lavoro e produttività",
+    "icona": "💼",
+    "budget_consigliato": 600
+  },
+  {
+    "id": "studio",
+    "nome": "Studio",
+    "descrizione": "PC per scuola e studio",
+    "icona": "📚",
+    "budget_consigliato": 500
+  },
+  {
+    "id": "creativo",
+    "nome": "Creativo",
+    "descrizione": "PC per grafica, video e musica",
+    "icona": "🎨",
+    "budget_consigliato": 1800
+  }
+]

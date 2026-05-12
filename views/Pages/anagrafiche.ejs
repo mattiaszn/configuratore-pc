@@ -1,0 +1,306 @@
+<!-- Page Content -->
+<div class="content container-fluid">
+
+  <div class="page-header">
+    <div class="row align-items-center">
+      <div class="col">
+        <h3 class="page-title"><i class="ti ti-users me-2"></i>Anagrafiche Clienti</h3>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item active">Anagrafiche</li>
+        </ul>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuovoCliente">
+          <i class="ti ti-user-plus me-2"></i>Nuovo Cliente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Ricerca -->
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <div class="input-group">
+        <span class="input-group-text"><i class="ti ti-search"></i></span>
+        <input type="text" id="campo-ricerca" class="form-control form-control-lg"
+               placeholder="Cerca per nome, cognome o email…">
+        <button class="btn btn-outline-secondary" id="btn-reset-ricerca">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabella Clienti -->
+  <div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h5 class="card-title mb-0"><i class="ti ti-table me-2"></i>Clienti registrati</h5>
+      <span class="badge bg-primary" id="contatore-clienti">0</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Cognome / Nome</th>
+              <th>Email</th>
+              <th>Telefono</th>
+              <th>Indirizzo</th>
+              <th>Registrato il</th>
+              <th class="text-center">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="tabella-clienti">
+            <tr id="riga-caricamento">
+              <td colspan="6" class="text-center py-4 text-muted">
+                <div class="spinner-border spinner-border-sm me-2"></div>Caricamento…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MODAL — Nuovo Cliente
+═══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalNuovoCliente" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="ti ti-user-plus me-2"></i>Nuovo Cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="alert-form" class="alert d-none"></div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nome <span class="text-danger">*</span></label>
+            <input type="text" id="inp-nome" class="form-control" placeholder="Mario">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Cognome <span class="text-danger">*</span></label>
+            <input type="text" id="inp-cognome" class="form-control" placeholder="Rossi">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+            <input type="email" id="inp-email" class="form-control" placeholder="mario.rossi@email.it">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Telefono</label>
+            <input type="tel" id="inp-telefono" class="form-control" placeholder="+39 333 1234567">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Indirizzo</label>
+            <input type="text" id="inp-indirizzo" class="form-control" placeholder="Via Roma 1, 46100 Mantova MN">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annulla</button>
+        <button class="btn btn-primary" id="btn-salva-cliente">
+          <i class="ti ti-device-floppy me-2"></i>Salva Cliente
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MODAL — Modifica Cliente
+═══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalModificaCliente" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="ti ti-edit me-2"></i>Modifica Cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="mod-id">
+        <div id="alert-mod" class="alert d-none"></div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nome <span class="text-danger">*</span></label>
+            <input type="text" id="mod-nome" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Cognome <span class="text-danger">*</span></label>
+            <input type="text" id="mod-cognome" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+            <input type="email" id="mod-email" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Telefono</label>
+            <input type="tel" id="mod-telefono" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Indirizzo</label>
+            <input type="text" id="mod-indirizzo" class="form-control">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annulla</button>
+        <button class="btn btn-primary" id="btn-aggiorna-cliente">
+          <i class="ti ti-device-floppy me-2"></i>Aggiorna
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let debounceTimer = null;
+  let tuttiClienti  = [];
+
+  // ── Carica clienti ──────────────────────────────────
+  async function caricaClienti(q = "") {
+    const url = q ? `/api/anagrafiche?q=${encodeURIComponent(q)}` : "/api/anagrafiche";
+    const res  = await fetch(url);
+    tuttiClienti = await res.json();
+    renderTabella(tuttiClienti);
+  }
+
+  function renderTabella(clienti) {
+    const tbody = document.getElementById("tabella-clienti");
+    document.getElementById("contatore-clienti").textContent = clienti.length;
+
+    if (clienti.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Nessun cliente trovato</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = clienti.map(c => `
+      <tr>
+        <td>
+          <div class="fw-semibold">${c.cognome} ${c.nome}</div>
+        </td>
+        <td><a href="mailto:${c.email}">${c.email}</a></td>
+        <td>${c.telefono || '<span class="text-muted">—</span>'}</td>
+        <td><small>${c.indirizzo || '<span class="text-muted">—</span>'}</small></td>
+        <td><small class="text-muted">${new Date(c.createdAt).toLocaleDateString("it-IT")}</small></td>
+        <td class="text-center">
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="apriModifica('${c._id}')">
+            <i class="ti ti-edit"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" onclick="eliminaCliente('${c._id}', '${c.cognome} ${c.nome}')">
+            <i class="ti ti-trash"></i>
+          </button>
+        </td>
+      </tr>`).join("");
+  }
+
+  // ── Ricerca con debounce ────────────────────────────
+  document.getElementById("campo-ricerca").addEventListener("input", function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => caricaClienti(this.value), 300);
+  });
+
+  document.getElementById("btn-reset-ricerca").addEventListener("click", function () {
+    document.getElementById("campo-ricerca").value = "";
+    caricaClienti();
+  });
+
+  // ── Salva nuovo cliente ─────────────────────────────
+  document.getElementById("btn-salva-cliente").addEventListener("click", async function () {
+    const body = {
+      nome:      document.getElementById("inp-nome").value.trim(),
+      cognome:   document.getElementById("inp-cognome").value.trim(),
+      email:     document.getElementById("inp-email").value.trim(),
+      telefono:  document.getElementById("inp-telefono").value.trim(),
+      indirizzo: document.getElementById("inp-indirizzo").value.trim(),
+    };
+
+    const alertEl = document.getElementById("alert-form");
+    alertEl.className = "alert d-none";
+
+    if (!body.nome || !body.cognome || !body.email) {
+      alertEl.className = "alert alert-danger";
+      alertEl.textContent = "Nome, cognome ed email sono obbligatori.";
+      return;
+    }
+
+    this.disabled = true;
+    const res  = await fetch("/api/anagrafiche", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    this.disabled = false;
+
+    if (!res.ok) {
+      alertEl.className = "alert alert-danger";
+      alertEl.textContent = data.errore || "Errore durante il salvataggio.";
+      return;
+    }
+
+    // Reset form e chiudi modal
+    ["inp-nome","inp-cognome","inp-email","inp-telefono","inp-indirizzo"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    bootstrap.Modal.getInstance(document.getElementById("modalNuovoCliente")).hide();
+    caricaClienti();
+  });
+
+  // ── Apri modifica ───────────────────────────────────
+  function apriModifica(id) {
+    const c = tuttiClienti.find(x => x._id === id);
+    if (!c) return;
+    document.getElementById("mod-id").value        = c._id;
+    document.getElementById("mod-nome").value      = c.nome;
+    document.getElementById("mod-cognome").value   = c.cognome;
+    document.getElementById("mod-email").value     = c.email;
+    document.getElementById("mod-telefono").value  = c.telefono || "";
+    document.getElementById("mod-indirizzo").value = c.indirizzo || "";
+    document.getElementById("alert-mod").className = "alert d-none";
+    new bootstrap.Modal(document.getElementById("modalModificaCliente")).show();
+  }
+
+  // ── Aggiorna cliente ────────────────────────────────
+  document.getElementById("btn-aggiorna-cliente").addEventListener("click", async function () {
+    const id   = document.getElementById("mod-id").value;
+    const body = {
+      nome:      document.getElementById("mod-nome").value.trim(),
+      cognome:   document.getElementById("mod-cognome").value.trim(),
+      email:     document.getElementById("mod-email").value.trim(),
+      telefono:  document.getElementById("mod-telefono").value.trim(),
+      indirizzo: document.getElementById("mod-indirizzo").value.trim(),
+    };
+
+    const alertEl = document.getElementById("alert-mod");
+    this.disabled = true;
+    const res  = await fetch(`/api/anagrafiche/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    this.disabled = false;
+
+    if (!res.ok) {
+      alertEl.className = "alert alert-danger";
+      alertEl.textContent = data.errore || "Errore aggiornamento.";
+      return;
+    }
+
+    bootstrap.Modal.getInstance(document.getElementById("modalModificaCliente")).hide();
+    caricaClienti();
+  });
+
+  // ── Elimina cliente ─────────────────────────────────
+  async function eliminaCliente(id, nome) {
+    if (!confirm(`Eliminare il cliente "${nome}"?\nOperazione non reversibile.`)) return;
+    await fetch(`/api/anagrafiche/${id}`, { method: "DELETE" });
+    caricaClienti();
+  }
+
+  // ── Init ────────────────────────────────────────────
+  caricaClienti();
+</script>

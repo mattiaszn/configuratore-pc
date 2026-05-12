@@ -1,0 +1,108 @@
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+
+  <div class="sidebar-logo">
+    <div>
+      <a href="/dashboard" class="logo logo-normal">
+        <strong class="text-primary fs-16">⚙️ Configuratore PC</strong>
+      </a>
+      <a href="/dashboard" class="logo-small">
+        <strong class="text-primary fs-18">⚙️</strong>
+      </a>
+    </div>
+    <button class="sidenav-toggle-btn btn border-0 p-0 active" id="toggle_btn">
+      <i class="ti ti-arrow-left"></i>
+    </button>
+    <button class="sidebar-close">
+      <i class="ti ti-x align-middle"></i>
+    </button>
+  </div>
+
+  <div class="sidebar-inner" data-simplebar>
+    <div id="sidebar-menu" class="sidebar-menu">
+      <ul>
+
+        <!-- Dashboard -->
+        <li class="menu-title"><span>Generale</span></li>
+        <li>
+          <ul>
+            <li class="<%= active_path === 'dashboard' ? 'active' : '' %>">
+              <a href="/dashboard">
+                <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Configuratore -->
+        <li class="menu-title"><span>Configuratore</span></li>
+        <li>
+          <ul>
+            <li class="<%= active_path === 'configuratore' ? 'active' : '' %>">
+              <a href="/configuratore">
+                <i class="ti ti-cpu"></i><span>Configura PC</span>
+              </a>
+            </li>
+            <li class="<%= active_path === 'risultato' ? 'active' : '' %>">
+              <a href="/risultato">
+                <i class="ti ti-list-check"></i><span>Riepilogo</span>
+              </a>
+            </li>
+            <li class="<%= active_path === 'preventivo' ? 'active' : '' %>">
+              <a href="/preventivo">
+                <i class="ti ti-file-invoice"></i><span>Preventivo</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Gestione -->
+        <li class="menu-title"><span>Gestione</span></li>
+        <li>
+          <ul>
+            <li class="<%= active_path === 'anagrafiche' ? 'active' : '' %>">
+              <a href="/anagrafiche">
+                <i class="ti ti-users"></i><span>Anagrafiche</span>
+              </a>
+            </li>
+            <li class="<%= active_path === 'preventivi' ? 'active' : '' %>">
+              <a href="/preventivi">
+                <i class="ti ti-files"></i><span>Preventivi Salvati</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Profili rapidi -->
+        <li class="menu-title"><span>Profili d'uso</span></li>
+        <li>
+          <ul>
+            <li>
+              <a href="/configuratore?profilo=gaming">
+                <i class="ti ti-device-gamepad-2"></i><span>🎮 Gaming</span>
+              </a>
+            </li>
+            <li>
+              <a href="/configuratore?profilo=ufficio">
+                <i class="ti ti-briefcase"></i><span>💼 Ufficio</span>
+              </a>
+            </li>
+            <li>
+              <a href="/configuratore?profilo=studio">
+                <i class="ti ti-school"></i><span>📚 Studio</span>
+              </a>
+            </li>
+            <li>
+              <a href="/configuratore?profilo=creativo">
+                <i class="ti ti-palette"></i><span>🎨 Creativo</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+
+</div>
+<!-- /Sidebar -->

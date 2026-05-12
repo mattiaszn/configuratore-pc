@@ -1,0 +1,421 @@
+<%
+  const _prevId = typeof prevId !== 'undefined' ? prevId : '';
+%>
+
+<!-- Page Content -->
+<div class="content container-fluid">
+
+  <div class="page-header d-print-none">
+    <div class="row align-items-center">
+      <div class="col">
+        <h3 class="page-title">
+          <i class="ti ti-file-invoice me-2"></i>
+          Preventivo <span id="hdr-numero" class="text-primary">…</span>
+        </h3>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/preventivi">Preventivi Salvati</a></li>
+          <li class="breadcrumb-item active" id="hdr-breadcrumb">Dettaglio</li>
+        </ul>
+      </div>
+      <div class="col-auto d-flex gap-2 flex-wrap">
+        <select class="form-select form-select-sm" id="sel-stato" style="width:auto;">
+          <option value="bozza">Bozza</option>
+          <option value="inviato">Inviato</option>
+          <option value="accettato">Accettato</option>
+          <option value="rifiutato">Rifiutato</option>
+        </select>
+        <button class="btn btn-outline-primary btn-sm" id="btn-modifica">
+          <i class="ti ti-edit me-1"></i>Modifica
+        </button>
+        <button class="btn btn-success btn-sm" id="btn-salva" style="display:none;">
+          <i class="ti ti-device-floppy me-1"></i>Salva modifiche
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" id="btn-annulla" style="display:none;">
+          Annulla
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">
+          <i class="ti ti-printer me-1"></i>Stampa / PDF
+        </button>
+        <button class="btn btn-outline-danger btn-sm" id="btn-elimina">
+          <i class="ti ti-trash me-1"></i>Elimina
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="alert-box" class="alert d-none d-print-none"></div>
+
+  <!-- Cambia cliente (edit mode) -->
+  <div id="sezione-cambia-cliente" class="card mb-4 d-none d-print-none">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-user-search me-2"></i>Cambia cliente</h5>
+    </div>
+    <div class="card-body">
+      <div class="input-group mb-2">
+        <span class="input-group-text"><i class="ti ti-search"></i></span>
+        <input type="text" id="ricerca-cliente-mod" class="form-control" placeholder="Cerca nome, cognome o email…">
+      </div>
+      <div id="risultati-cliente-mod" class="list-group" style="max-height:180px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Documento stampabile -->
+  <div class="card" id="preventivo-card">
+    <div class="card-body p-5">
+
+      <div class="d-flex justify-content-between align-items-start mb-5">
+        <div>
+          <h2 class="fw-bold text-primary mb-1">⚙️ Configuratore PC</h2>
+          <p class="text-muted mb-0">ENAIP Mantova — A.S. 2025/2026</p>
+          <p class="text-muted mb-0">Studente: <strong>Mattia Sznicer</strong></p>
+        </div>
+        <div class="text-end">
+          <h4 class="fw-bold">PREVENTIVO</h4>
+          <p class="mb-0"><strong id="doc-numero">—</strong></p>
+          <p class="text-muted mb-0">Data: <span id="doc-data">—</span></p>
+          <p class="text-muted mb-0 d-print-none">
+            Stato: <span id="doc-stato-badge" class="badge">—</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <h5 class="fw-semibold mb-2">Cliente</h5>
+        <div class="border rounded p-3 bg-light">
+          <p class="mb-1 fw-bold" id="doc-cliente-nome">—</p>
+          <p class="mb-1 text-muted small" id="doc-cliente-email"></p>
+          <p class="mb-1 text-muted small" id="doc-cliente-tel"></p>
+          <p class="mb-0 text-muted small" id="doc-cliente-ind"></p>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="mb-4">
+        <h5 class="fw-semibold mb-1">Profilo d'uso</h5>
+        <span class="badge bg-primary fs-14 px-3 py-2" id="doc-profilo">—</span>
+      </div>
+
+      <h5 class="fw-semibold mb-3">Componenti</h5>
+      <div class="table-responsive mb-4">
+        <table class="table table-bordered">
+          <thead class="table-dark">
+            <tr>
+              <th style="width:28%">Categoria</th>
+              <th>Componente</th>
+              <th style="width:14%" class="text-end">Prezzo</th>
+              <th style="width:16%" class="text-center d-print-none">Acquisto</th>
+              <th style="width:16%" class="text-center d-print-none th-edit">Modifica</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-comp"></tbody>
+          <tfoot>
+            <tr class="table-light">
+              <th colspan="2" class="text-end fs-16">Totale IVA inclusa</th>
+              <th class="text-end text-primary fs-18" id="doc-totale">€0</th>
+              <th class="d-print-none"></th>
+              <th class="d-print-none th-edit"></th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <hr>
+      <div class="row">
+        <div class="col-md-7">
+          <h6 class="fw-semibold">Note</h6>
+          <p class="text-muted small mb-0" id="doc-note-view">—</p>
+          <textarea id="doc-note-edit" class="form-control d-none" rows="3"
+                    placeholder="Aggiungi note al preventivo…"></textarea>
+        </div>
+        <div class="col-md-5 text-end">
+          <p class="text-muted small mb-1">Firma e timbro</p>
+          <div style="border-bottom:2px solid #ccc;width:200px;margin-left:auto;margin-top:40px;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal cambio componente -->
+<div class="modal fade" id="modalCambioComp" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-comp-title">Cambia componente</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2" id="modal-comp-lista"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media print {
+    .d-print-none { display: none !important; }
+    .sidebar, .navbar-header, .page-header { display: none !important; }
+    .page-wrapper { margin:0 !important; padding:0 !important; }
+    #preventivo-card { box-shadow:none !important; border:none !important; }
+  }
+  .th-edit { display: none !important; }
+  .edit-mode .th-edit { display: table-cell !important; }
+</style>
+
+<script>
+const PREV_ID = '<%= _prevId %>';
+
+const CATEGORIE = ['cpu','motherboard','gpu','ram','storage','psu','case'];
+
+const etichette = {
+  cpu:         'Processore (CPU)',
+  motherboard: 'Scheda Madre',
+  gpu:         'Scheda Video (GPU)',
+  ram:         'Memoria RAM',
+  storage:     'Archiviazione',
+  psu:         'Alimentatore',
+  case:        'Case',
+};
+
+const badgeColori = { bozza:'secondary', inviato:'info', accettato:'success', rifiutato:'danger' };
+
+let prevData      = null;
+let modifiche     = {};
+let editMode      = false;
+let categoriaEdit = null;
+let debounceCliente = null;
+
+// ── Carica preventivo ─────────────────────────────────
+async function caricaPreventivo() {
+  const res = await fetch(`/api/preventivi/${PREV_ID}`);
+  if (!res.ok) {
+    document.getElementById('alert-box').className = 'alert alert-danger d-print-none';
+    document.getElementById('alert-box').textContent = '❌ Preventivo non trovato.';
+    return;
+  }
+  prevData = await res.json();
+  renderPreventivo(prevData);
+}
+
+function renderPreventivo(p) {
+  const c = p.cliente;
+  document.getElementById('hdr-numero').textContent     = p.numero;
+  document.getElementById('hdr-breadcrumb').textContent = p.numero;
+  document.getElementById('doc-numero').textContent     = p.numero;
+  document.getElementById('doc-data').textContent       = new Date(p.createdAt).toLocaleDateString('it-IT');
+
+  document.getElementById('sel-stato').value = p.stato;
+  const badge = document.getElementById('doc-stato-badge');
+  badge.textContent = p.stato;
+  badge.className   = `badge bg-${badgeColori[p.stato] || 'secondary'}`;
+
+  document.getElementById('doc-cliente-nome').textContent  = c ? `${c.cognome} ${c.nome}` : '—';
+  document.getElementById('doc-cliente-email').textContent = c?.email     || '';
+  document.getElementById('doc-cliente-tel').textContent   = c?.telefono  || '';
+  document.getElementById('doc-cliente-ind').textContent   = c?.indirizzo || '';
+
+  document.getElementById('doc-profilo').textContent = p.profilo
+    ? p.profilo.charAt(0).toUpperCase() + p.profilo.slice(1) : '—';
+
+  renderComponenti(p.componenti);
+
+  document.getElementById('doc-note-view').textContent = p.note || '(nessuna nota)';
+  document.getElementById('doc-note-edit').value       = p.note || '';
+  document.getElementById('doc-totale').textContent    = `€${p.totale}`;
+}
+
+function renderComponenti(componenti) {
+  const tbody = document.getElementById('tbody-comp');
+  tbody.innerHTML = '';
+  let totale = 0;
+
+  CATEGORIE.forEach(cat => {
+    const comp = componenti ? componenti[cat] : null;
+    const tr   = document.createElement('tr');
+
+    if (comp && comp.nome) {
+      totale += comp.prezzo || 0;
+      const amazonCell = comp.amazon_url
+        ? `<td class="text-center d-print-none">
+             <a href="${comp.amazon_url}" target="_blank" class="btn btn-warning btn-sm">
+               <i class="ti ti-brand-amazon me-1"></i>Amazon
+             </a>
+           </td>`
+        : `<td class="text-center d-print-none text-muted">—</td>`;
+      tr.innerHTML = `
+        <td class="fw-medium">${etichette[cat]}</td>
+        <td>${comp.nome}</td>
+        <td class="text-end">€${comp.prezzo}</td>
+        ${amazonCell}
+        <td class="text-center d-print-none th-edit">
+          <button class="btn btn-outline-primary btn-sm" onclick="apriCambioComp('${cat}')">
+            <i class="ti ti-refresh me-1"></i>Cambia
+          </button>
+        </td>`;
+    } else {
+      tr.innerHTML = `
+        <td class="fw-medium text-muted">${etichette[cat]}</td>
+        <td class="text-muted fst-italic">Non selezionato</td>
+        <td class="text-end text-muted">—</td>
+        <td class="text-center d-print-none text-muted">—</td>
+        <td class="text-center d-print-none th-edit">
+          <button class="btn btn-outline-primary btn-sm" onclick="apriCambioComp('${cat}')">
+            <i class="ti ti-plus me-1"></i>Aggiungi
+          </button>
+        </td>`;
+    }
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('doc-totale').textContent = `€${totale}`;
+}
+
+// ── Stato immediato ───────────────────────────────────
+document.getElementById('sel-stato').addEventListener('change', async function () {
+  const res  = await fetch(`/api/preventivi/${PREV_ID}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ stato: this.value })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    const badge = document.getElementById('doc-stato-badge');
+    badge.textContent = data.stato;
+    badge.className   = `badge bg-${badgeColori[data.stato] || 'secondary'}`;
+    mostraAlert('success', `✅ Stato aggiornato a "${data.stato}"`);
+  }
+});
+
+// ── Edit mode ─────────────────────────────────────────
+document.getElementById('btn-modifica').addEventListener('click', () => attivaEditMode(true));
+document.getElementById('btn-annulla').addEventListener('click', () => {
+  attivaEditMode(false); modifiche = {}; renderPreventivo(prevData);
+});
+
+function attivaEditMode(on) {
+  editMode = on;
+  document.getElementById('btn-modifica').style.display = on ? 'none' : '';
+  document.getElementById('btn-salva').style.display    = on ? '' : 'none';
+  document.getElementById('btn-annulla').style.display  = on ? '' : 'none';
+  document.getElementById('sezione-cambia-cliente').classList.toggle('d-none', !on);
+  document.getElementById('doc-note-view').classList.toggle('d-none', on);
+  document.getElementById('doc-note-edit').classList.toggle('d-none', !on);
+  document.getElementById('preventivo-card').classList.toggle('edit-mode', on);
+}
+
+// ── Salva modifiche ───────────────────────────────────
+document.getElementById('btn-salva').addEventListener('click', async function () {
+  this.disabled = true;
+  this.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Salvataggio…';
+  modifiche.note = document.getElementById('doc-note-edit').value;
+
+  if (modifiche.componenti) {
+    let tot = 0;
+    CATEGORIE.forEach(cat => {
+      const comp = modifiche.componenti[cat] ?? prevData.componenti?.[cat];
+      if (comp?.prezzo) tot += comp.prezzo;
+    });
+    modifiche.totale = tot;
+  }
+
+  const res  = await fetch(`/api/preventivi/${PREV_ID}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(modifiche)
+  });
+  const data = await res.json();
+  this.disabled = false;
+  this.innerHTML = '<i class="ti ti-device-floppy me-1"></i>Salva modifiche';
+
+  if (!res.ok) { mostraAlert('danger','❌ ' + (data.errore || 'Errore.')); return; }
+  prevData = data; modifiche = {};
+  attivaEditMode(false);
+  renderPreventivo(prevData);
+  mostraAlert('success','✅ Preventivo aggiornato con successo!');
+});
+
+// ── Elimina ───────────────────────────────────────────
+document.getElementById('btn-elimina').addEventListener('click', async function () {
+  if (!confirm(`Eliminare il preventivo ${prevData?.numero}?\nOperazione non reversibile.`)) return;
+  await fetch(`/api/preventivi/${PREV_ID}`, { method:'DELETE' });
+  window.location.href = '/preventivi';
+});
+
+// ── Ricerca cliente ───────────────────────────────────
+document.getElementById('ricerca-cliente-mod').addEventListener('input', function () {
+  clearTimeout(debounceCliente);
+  const q = this.value.trim();
+  if (!q) { document.getElementById('risultati-cliente-mod').innerHTML = ''; return; }
+  debounceCliente = setTimeout(() => cercaClienteMod(q), 300);
+});
+
+async function cercaClienteMod(q) {
+  const res  = await fetch(`/api/anagrafiche?q=${encodeURIComponent(q)}`);
+  const data = await res.json();
+  const box  = document.getElementById('risultati-cliente-mod');
+  box.innerHTML = data.length === 0
+    ? `<div class="list-group-item text-muted">Nessun cliente trovato</div>`
+    : data.map(c => `
+        <button class="list-group-item list-group-item-action"
+                onclick="selezionaClienteMod(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+          <strong>${c.cognome} ${c.nome}</strong>
+          <span class="text-muted ms-2">${c.email}</span>
+        </button>`).join('');
+}
+
+function selezionaClienteMod(c) {
+  modifiche.clienteId = c._id;
+  document.getElementById('doc-cliente-nome').textContent  = `${c.cognome} ${c.nome}`;
+  document.getElementById('doc-cliente-email').textContent = c.email     || '';
+  document.getElementById('doc-cliente-tel').textContent   = c.telefono  || '';
+  document.getElementById('doc-cliente-ind').textContent   = c.indirizzo || '';
+  document.getElementById('risultati-cliente-mod').innerHTML = '';
+  document.getElementById('ricerca-cliente-mod').value = '';
+  mostraAlert('info', `ℹ️ Cliente cambiato — clicca "Salva modifiche" per confermare.`);
+}
+
+// ── Cambio componente ─────────────────────────────────
+async function apriCambioComp(cat) {
+  if (!editMode) return;
+  categoriaEdit = cat;
+  document.getElementById('modal-comp-title').textContent = `Cambia: ${etichette[cat]}`;
+  document.getElementById('modal-comp-lista').innerHTML =
+    `<div class="col-12 text-center py-3"><div class="spinner-border"></div></div>`;
+  new bootstrap.Modal(document.getElementById('modalCambioComp')).show();
+
+  const res   = await fetch(`/api/componenti/${cat}`);
+  const items = await res.json();
+  document.getElementById('modal-comp-lista').innerHTML = items.map(item => `
+    <div class="col-12 col-md-6">
+      <div class="card border h-100 p-3" style="cursor:pointer;"
+           onclick="scegliComponente(${JSON.stringify(item).replace(/"/g,'&quot;')})">
+        <div class="fw-bold">${item.nome}</div>
+        <div class="text-muted small">${item.brand}</div>
+        <div class="badge bg-primary mt-1">€${item.prezzo}</div>
+      </div>
+    </div>`).join('');
+}
+
+function scegliComponente(item) {
+  if (!modifiche.componenti)
+    modifiche.componenti = JSON.parse(JSON.stringify(prevData.componenti || {}));
+  modifiche.componenti[categoriaEdit] = {
+    id: item.id, nome: item.nome, brand: item.brand,
+    prezzo: item.prezzo, amazon_url: item.amazon_url || ''
+  };
+  renderComponenti({ ...(prevData.componenti || {}), ...modifiche.componenti });
+  bootstrap.Modal.getInstance(document.getElementById('modalCambioComp')).hide();
+  mostraAlert('info', `ℹ️ Componente aggiornato — clicca "Salva modifiche" per confermare.`);
+}
+
+// ── Utility ───────────────────────────────────────────
+function mostraAlert(tipo, testo) {
+  const el = document.getElementById('alert-box');
+  el.className = `alert alert-${tipo} d-print-none`;
+  el.innerHTML = testo;
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  setTimeout(() => { el.className = 'alert d-none'; }, 5000);
+}
+
+caricaPreventivo();
+</script>

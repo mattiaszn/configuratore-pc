@@ -1,0 +1,44 @@
+{
+  "cpu": [
+    { "id": "cpu-001", "nome": "Intel Core i3-13100", "brand": "Intel", "socket": "LGA1700", "prezzo": 120, "profili": ["ufficio", "studio"] },
+    { "id": "cpu-002", "nome": "Intel Core i5-13600K", "brand": "Intel", "socket": "LGA1700", "prezzo": 299, "profili": ["gaming", "creativo"] },
+    { "id": "cpu-003", "nome": "Intel Core i7-13700K", "brand": "Intel", "socket": "LGA1700", "prezzo": 420, "profili": ["gaming", "creativo"] },
+    { "id": "cpu-004", "nome": "AMD Ryzen 5 7600", "brand": "AMD", "socket": "AM5", "prezzo": 230, "profili": ["gaming", "ufficio"] },
+    { "id": "cpu-005", "nome": "AMD Ryzen 7 7700X", "brand": "AMD", "socket": "AM5", "prezzo": 350, "profili": ["gaming", "creativo"] },
+    { "id": "cpu-006", "nome": "AMD Ryzen 5 5600G", "brand": "AMD", "socket": "AM4", "prezzo": 150, "profili": ["studio", "ufficio"] }
+  ],
+  "gpu": [
+    { "id": "gpu-001", "nome": "NVIDIA GTX 1650", "brand": "NVIDIA", "vram": "4GB", "prezzo": 180, "profili": ["studio", "ufficio"] },
+    { "id": "gpu-002", "nome": "NVIDIA RTX 3060", "brand": "NVIDIA", "vram": "12GB", "prezzo": 320, "profili": ["gaming"] },
+    { "id": "gpu-003", "nome": "NVIDIA RTX 4070", "brand": "NVIDIA", "vram": "12GB", "prezzo": 620, "profili": ["gaming", "creativo"] },
+    { "id": "gpu-004", "nome": "AMD RX 6600", "brand": "AMD", "vram": "8GB", "prezzo": 240, "profili": ["gaming"] },
+    { "id": "gpu-005", "nome": "AMD RX 7800 XT", "brand": "AMD", "vram": "16GB", "prezzo": 490, "profili": ["gaming", "creativo"] },
+    { "id": "gpu-006", "nome": "Intel Arc A380", "brand": "Intel", "vram": "6GB", "prezzo": 120, "profili": ["ufficio", "studio"] }
+  ],
+  "ram": [
+    { "id": "ram-001", "nome": "8GB DDR4 3200MHz", "brand": "Kingston", "capacita": "8GB", "prezzo": 35, "profili": ["studio", "ufficio"] },
+    { "id": "ram-002", "nome": "16GB DDR4 3200MHz", "brand": "Corsair", "capacita": "16GB", "prezzo": 60, "profili": ["gaming", "ufficio"] },
+    { "id": "ram-003", "nome": "32GB DDR4 3600MHz", "brand": "G.Skill", "capacita": "32GB", "prezzo": 100, "profili": ["gaming", "creativo"] },
+    { "id": "ram-004", "nome": "16GB DDR5 5600MHz", "brand": "Kingston", "capacita": "16GB", "prezzo": 90, "profili": ["gaming"] },
+    { "id": "ram-005", "nome": "32GB DDR5 6000MHz", "brand": "Corsair", "capacita": "32GB", "prezzo": 150, "profili": ["gaming", "creativo"] }
+  ],
+  "storage": [
+    { "id": "sto-001", "nome": "SSD 256GB SATA", "brand": "Kingston", "capacita": "256GB", "tipo": "SSD SATA", "prezzo": 30, "profili": ["studio"] },
+    { "id": "sto-002", "nome": "SSD 500GB NVMe", "brand": "Samsung", "capacita": "500GB", "tipo": "NVMe", "prezzo": 60, "profili": ["ufficio", "studio"] },
+    { "id": "sto-003", "nome": "SSD 1TB NVMe", "brand": "Samsung", "capacita": "1TB", "tipo": "NVMe", "prezzo": 100, "profili": ["gaming", "creativo"] },
+    { "id": "sto-004", "nome": "SSD 2TB NVMe", "brand": "WD Black", "capacita": "2TB", "tipo": "NVMe", "prezzo": 180, "profili": ["gaming", "creativo"] },
+    { "id": "sto-005", "nome": "HDD 2TB 7200rpm", "brand": "Seagate", "capacita": "2TB", "tipo": "HDD", "prezzo": 55, "profili": ["ufficio"] }
+  ],
+  "psu": [
+    { "id": "psu-001", "nome": "450W 80+ Bronze", "brand": "Corsair", "watt": 450, "certificazione": "80+ Bronze", "prezzo": 50, "profili": ["studio", "ufficio"] },
+    { "id": "psu-002", "nome": "650W 80+ Gold", "brand": "Seasonic", "watt": 650, "certificazione": "80+ Gold", "prezzo": 90, "profili": ["gaming"] },
+    { "id": "psu-003", "nome": "750W 80+ Gold", "brand": "be quiet!", "watt": 750, "certificazione": "80+ Gold", "prezzo": 110, "profili": ["gaming"] },
+    { "id": "psu-004", "nome": "850W 80+ Platinum", "brand": "Corsair", "watt": 850, "certificazione": "80+ Platinum", "prezzo": 150, "profili": ["creativo"] }
+  ],
+  "case": [
+    { "id": "cas-001", "nome": "Micro ATX Mini Tower", "brand": "Kolink", "formato": "Micro ATX", "prezzo": 40, "profili": ["ufficio", "studio"] },
+    { "id": "cas-002", "nome": "ATX Mid Tower", "brand": "NZXT H510", "formato": "ATX", "prezzo": 90, "profili": ["gaming"] },
+    { "id": "cas-003", "nome": "ATX Full Tower", "brand": "Fractal Design", "formato": "ATX Full", "prezzo": 130, "profili": ["creativo", "gaming"] },
+    { "id": "cas-004", "nome": "Mini-ITX Compact", "brand": "Cooler Master", "formato": "Mini-ITX", "prezzo": 70, "profili": ["ufficio"] }
+  ]
+}

@@ -1,0 +1,287 @@
+<!-- Page Content -->
+<div class="content container-fluid">
+
+  <div class="page-header">
+    <div class="row align-items-center">
+      <div class="col">
+        <h3 class="page-title">⚙️ Configura il tuo PC</h3>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/configuratore">Home</a></li>
+          <li class="breadcrumb-item active">Configuratore</li>
+        </ul>
+      </div>
+      <div class="col-auto">
+        <span class="badge bg-primary fs-14 px-3 py-2">
+          Totale: €<span id="totale">0</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Profilo -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-user-cog me-2"></i>1. Scegli il profilo d'uso</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3" id="profili-container"></div>
+    </div>
+  </div>
+
+  <!-- Componenti (visibili dopo profilo) -->
+  <div id="sezione-componenti" style="display:none;">
+
+    <!-- 2. CPU -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-cpu me-2"></i>2. Processore (CPU)</h5>
+        <span class="badge bg-success" id="badge-cpu">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="cpu-container"></div></div>
+    </div>
+
+    <!-- 3. Scheda Madre -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-circuit-board me-2"></i>3. Scheda Madre</h5>
+        <span class="badge bg-success" id="badge-motherboard">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="motherboard-container"></div></div>
+    </div>
+
+    <!-- 4. GPU -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-device-desktop me-2"></i>4. Scheda Video (GPU)</h5>
+        <span class="badge bg-success" id="badge-gpu">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="gpu-container"></div></div>
+    </div>
+
+    <!-- 5. RAM -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-server me-2"></i>5. Memoria RAM</h5>
+        <span class="badge bg-success" id="badge-ram">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="ram-container"></div></div>
+    </div>
+
+    <!-- 6. Storage -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-database me-2"></i>6. Archiviazione</h5>
+        <span class="badge bg-success" id="badge-storage">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="storage-container"></div></div>
+    </div>
+
+    <!-- 7. PSU -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-bolt me-2"></i>7. Alimentatore (PSU)</h5>
+        <span class="badge bg-success" id="badge-psu">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="psu-container"></div></div>
+    </div>
+
+    <!-- 8. Case -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="card-title mb-0"><i class="ti ti-box me-2"></i>8. Case</h5>
+        <span class="badge bg-success" id="badge-case">Non selezionato</span>
+      </div>
+      <div class="card-body"><div class="row g-3" id="case-container"></div></div>
+    </div>
+
+    <!-- Bottone Riepilogo -->
+    <div class="text-end mt-3 mb-5">
+      <a href="/risultato" class="btn btn-primary btn-lg px-5">
+        <i class="ti ti-list-check me-2"></i>Vedi Riepilogo →
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const CATEGORIE = ['cpu','motherboard','gpu','ram','storage','psu','case'];
+
+  // Etichette delle specifiche tecniche mostrate sulla card
+  const ETICHETTE_SPEC = {
+    cpu:         c => c.socket                ? `Socket: ${c.socket}`                                                                         : '',
+    motherboard: c => [c.chipset ? `Chipset: ${c.chipset}` : '', c.socket_mb ? `Socket: ${c.socket_mb}` : '', c.formato_mb || ''].filter(Boolean).join(' · '),
+    gpu:         c => c.vram                  ? `VRAM: ${c.vram}`                                                                             : '',
+    ram:         c => c.capacita              ? c.capacita                                                                                    : '',
+    storage:     c => [c.capacita, c.tipo].filter(Boolean).join(' · '),
+    psu:         c => [c.watt ? c.watt + 'W' : '', c.certificazione].filter(Boolean).join(' · '),
+    case:        c => c.formato               ? c.formato                                                                                     : '',
+  };
+
+  let configurazione = JSON.parse(sessionStorage.getItem('configurazione') || '{}');
+  let profiloSelezionato = null;
+
+  // ── Carica profili ────────────────────────────────────
+  fetch('/api/profili')
+    .then(r => r.json())
+    .then(profili => {
+      const container = document.getElementById('profili-container');
+      profili.forEach(p => {
+        const col = document.createElement('div');
+        col.className = 'col-6 col-md-3';
+        col.innerHTML = `
+          <div class="card border-2 text-center p-3 h-100 profilo-card"
+               data-id="${p.id}" style="cursor:pointer;transition:all .2s;">
+            <div style="font-size:2.5rem">${p.icona}</div>
+            <h6 class="fw-bold mt-2 mb-1">${p.nome}</h6>
+            <small class="text-muted">${p.descrizione}</small>
+            <div class="mt-2"><span class="badge bg-light text-dark">Budget: €${p.budget_consigliato}</span></div>
+          </div>`;
+        container.appendChild(col);
+      });
+
+      document.querySelectorAll('.profilo-card').forEach(card => {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('.profilo-card').forEach(c => c.classList.remove('border-primary','shadow'));
+          this.classList.add('border-primary','shadow');
+          profiloSelezionato = this.dataset.id;
+          configurazione = { profilo: profiloSelezionato };
+          sessionStorage.setItem('configurazione', JSON.stringify(configurazione));
+          caricaComponenti(profiloSelezionato);
+          document.getElementById('sezione-componenti').style.display = 'block';
+          setTimeout(() => document.getElementById('sezione-componenti').scrollIntoView({ behavior:'smooth' }), 100);
+        });
+      });
+
+      // Ripristina profilo selezionato in precedenza
+      if (configurazione.profilo) {
+        const card = document.querySelector(`.profilo-card[data-id="${configurazione.profilo}"]`);
+        if (card) {
+          card.classList.add('border-primary','shadow');
+          profiloSelezionato = configurazione.profilo;
+          caricaComponenti(profiloSelezionato);
+          document.getElementById('sezione-componenti').style.display = 'block';
+        }
+      }
+    });
+
+  // ── Carica tutti i componenti ─────────────────────────
+  function caricaComponenti(profilo) {
+    CATEGORIE.forEach(cat => {
+      fetch(`/api/componenti/${cat}?profilo=${profilo}`)
+        .then(r => r.json())
+        .then(items => renderComponenti(cat, items));
+    });
+  }
+
+  // ── Render card componente ────────────────────────────
+  function renderComponenti(cat, items) {
+    const container = document.getElementById(`${cat}-container`);
+    container.innerHTML = '';
+
+    items.forEach(item => {
+      const col = document.createElement('div');
+      col.className = 'col-12 col-md-6 col-lg-4';
+
+      const spec    = ETICHETTE_SPEC[cat] ? ETICHETTE_SPEC[cat](item) : '';
+      const specHtml = spec ? `<small class="text-muted d-block mb-2">${spec}</small>` : '';
+
+      const amazonBtn = item.amazon_url
+        ? `<a href="${item.amazon_url}" target="_blank" rel="noopener noreferrer"
+              class="btn btn-warning btn-sm w-100 mt-2"
+              onclick="event.stopPropagation()">
+             <i class="ti ti-brand-amazon me-1"></i>Vedi su Amazon
+           </a>`
+        : '';
+
+      const selezionato = configurazione[cat] && configurazione[cat].id === item.id;
+
+      // ── Salviamo TUTTI i campi tecnici come data-attributes ──
+      col.innerHTML = `
+        <div class="card border componente-card h-100 ${selezionato ? 'border-primary bg-light' : ''}"
+             data-cat="${cat}"
+             data-id="${item.id}"
+             data-nome="${item.nome}"
+             data-brand="${item.brand || ''}"
+             data-prezzo="${item.prezzo}"
+             data-amazon="${item.amazon_url || ''}"
+             data-socket="${item.socket || ''}"
+             data-socket-mb="${item.socket_mb || ''}"
+             data-chipset="${item.chipset || ''}"
+             data-formato-mb="${item.formato_mb || ''}"
+             data-vram="${item.vram || ''}"
+             data-capacita="${item.capacita || ''}"
+             data-tipo="${item.tipo || ''}"
+             data-watt="${item.watt || ''}"
+             data-certificazione="${item.certificazione || ''}"
+             data-formato="${item.formato || ''}"
+             style="cursor:pointer;">
+          <div class="card-body d-flex flex-column">
+            <h6 class="fw-bold mb-1">${item.nome}</h6>
+            <p class="text-muted small mb-1">${item.brand || ''}</p>
+            ${specHtml}
+            <span class="badge bg-primary fs-14 mb-auto">€${item.prezzo}</span>
+            ${amazonBtn}
+          </div>
+        </div>`;
+      container.appendChild(col);
+
+      if (selezionato) {
+        document.getElementById(`badge-${cat}`).textContent = item.nome;
+        document.getElementById(`badge-${cat}`).classList.replace('bg-success','bg-primary');
+      }
+    });
+
+    // ── Click: salva TUTTI i campi tecnici in sessionStorage ──
+    container.querySelectorAll('.componente-card').forEach(card => {
+      card.addEventListener('click', function () {
+        container.querySelectorAll('.componente-card').forEach(c => c.classList.remove('border-primary','bg-light'));
+        this.classList.add('border-primary','bg-light');
+
+        const cat = this.dataset.cat;
+
+        // Salva tutti i campi tecnici necessari per la compatibilità
+        configurazione[cat] = {
+          id:             this.dataset.id,
+          nome:           this.dataset.nome,
+          brand:          this.dataset.brand,
+          prezzo:         parseInt(this.dataset.prezzo),
+          amazon_url:     this.dataset.amazon,
+          // CPU
+          socket:         this.dataset.socket,
+          // Scheda Madre
+          socket_mb:      this.dataset.socketMb,
+          chipset:        this.dataset.chipset,
+          formato_mb:     this.dataset.formatoMb,
+          // GPU
+          vram:           this.dataset.vram,
+          // RAM / Storage
+          capacita:       this.dataset.capacita,
+          tipo:           this.dataset.tipo,
+          // PSU
+          watt:           this.dataset.watt ? parseInt(this.dataset.watt) : null,
+          certificazione: this.dataset.certificazione,
+          // Case
+          formato:        this.dataset.formato,
+        };
+
+        sessionStorage.setItem('configurazione', JSON.stringify(configurazione));
+
+        const badge = document.getElementById(`badge-${cat}`);
+        badge.textContent = this.dataset.nome;
+        badge.classList.replace('bg-success','bg-primary');
+        aggiornaPrezzo();
+      });
+    });
+  }
+
+  // ── Totale ────────────────────────────────────────────
+  function aggiornaPrezzo() {
+    const totale = CATEGORIE.reduce((sum, cat) => {
+      return sum + (configurazione[cat] ? configurazione[cat].prezzo : 0);
+    }, 0);
+    document.getElementById('totale').textContent = totale;
+  }
+
+  aggiornaPrezzo();
+</script>

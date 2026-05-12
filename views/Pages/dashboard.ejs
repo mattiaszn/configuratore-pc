@@ -1,0 +1,369 @@
+<!-- Page Content -->
+<div class="content container-fluid">
+
+  <div class="page-header">
+    <div class="row align-items-center">
+      <div class="col">
+        <h3 class="page-title"><i class="ti ti-layout-dashboard me-2"></i>Dashboard</h3>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item active">Dashboard</li>
+        </ul>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-outline-primary btn-sm" onclick="caricaStats()">
+          <i class="ti ti-refresh me-1"></i>Aggiorna
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KPI CARDS ══════════════════════════════════════ -->
+  <div class="row g-4 mb-4">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+               style="width:56px;height:56px;background:rgba(99,102,241,.12);">
+            <i class="ti ti-files fs-24 text-primary"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Preventivi Totali</div>
+            <div class="fw-bold fs-24" id="kpi-preventivi">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+               style="width:56px;height:56px;background:rgba(16,185,129,.12);">
+            <i class="ti ti-currency-euro fs-24 text-success"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Fatturato Totale</div>
+            <div class="fw-bold fs-24" id="kpi-fatturato">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+               style="width:56px;height:56px;background:rgba(245,158,11,.12);">
+            <i class="ti ti-users fs-24 text-warning"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Clienti Registrati</div>
+            <div class="fw-bold fs-24" id="kpi-clienti">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+               style="width:56px;height:56px;background:rgba(239,68,68,.12);">
+            <i class="ti ti-trophy fs-24 text-danger"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Profilo più richiesto</div>
+            <div class="fw-bold fs-18" id="kpi-profilo">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ GRAFICI RIGA 1 ═════════════════════════════════ -->
+  <div class="row g-4 mb-4">
+
+    <!-- Preventivi per mese (bar) -->
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 pb-0">
+          <h5 class="card-title fw-semibold mb-0">
+            <i class="ti ti-chart-bar me-2 text-primary"></i>Preventivi e Fatturato — Ultimi 6 mesi
+          </h5>
+        </div>
+        <div class="card-body">
+          <canvas id="graficoMesi" height="110"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preventivi per profilo (donut) -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 pb-0">
+          <h5 class="card-title fw-semibold mb-0">
+            <i class="ti ti-chart-donut me-2 text-primary"></i>Per Profilo
+          </h5>
+        </div>
+        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+          <canvas id="graficoProfilo" style="max-height:220px;"></canvas>
+          <div id="legenda-profilo" class="mt-3 w-100"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ GRAFICI RIGA 2 ═════════════════════════════════ -->
+  <div class="row g-4 mb-4">
+
+    <!-- Stato preventivi (orizzontale) -->
+    <div class="col-12 col-lg-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 pb-0">
+          <h5 class="card-title fw-semibold mb-0">
+            <i class="ti ti-chart-bar me-2 text-primary"></i>Stato Preventivi
+          </h5>
+        </div>
+        <div class="card-body">
+          <canvas id="graficoStati" height="160"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI aggiuntivi -->
+    <div class="col-12 col-lg-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 pb-0">
+          <h5 class="card-title fw-semibold mb-0">
+            <i class="ti ti-info-circle me-2 text-primary"></i>Riepilogo
+          </h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush" id="lista-kpi">
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted small">Valore medio preventivo</span>
+              <strong id="kpi-medio">—</strong>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted small">Componenti a catalogo</span>
+              <strong id="kpi-componenti">—</strong>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted small">Preventivi accettati</span>
+              <strong id="kpi-accettati" class="text-success">—</strong>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted small">Preventivi in bozza</span>
+              <strong id="kpi-bozze" class="text-secondary">—</strong>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted small">Preventivi inviati</span>
+              <strong id="kpi-inviati" class="text-info">—</strong>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted small">Preventivi rifiutati</span>
+              <strong id="kpi-rifiutati" class="text-danger">—</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ultimi preventivi -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 pb-0">
+          <h5 class="card-title fw-semibold mb-0">
+            <i class="ti ti-clock me-2 text-primary"></i>Ultimi Preventivi
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush" id="lista-ultimi"></ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+const PROFILO_ICONE  = { gaming:'🎮', ufficio:'💼', studio:'📚', creativo:'🎨' };
+const PROFILO_COLORI = {
+  gaming:   'rgba(99,102,241,0.8)',
+  ufficio:  'rgba(16,185,129,0.8)',
+  studio:   'rgba(245,158,11,0.8)',
+  creativo: 'rgba(239,68,68,0.8)',
+};
+const STATO_COLORI = {
+  bozza:     'rgba(107,114,128,0.8)',
+  inviato:   'rgba(14,165,233,0.8)',
+  accettato: 'rgba(16,185,129,0.8)',
+  rifiutato: 'rgba(239,68,68,0.8)',
+};
+const STATO_BADGE = {
+  bozza:'secondary', inviato:'info', accettato:'success', rifiutato:'danger'
+};
+
+let chartMesi    = null;
+let chartProfilo = null;
+let chartStati   = null;
+
+async function caricaStats() {
+  const res  = await fetch('/api/stats');
+  const s    = await res.json();
+
+  // ── KPI cards ────────────────────────────────────────
+  document.getElementById('kpi-preventivi').textContent = s.totPreventivi;
+  document.getElementById('kpi-fatturato').textContent  = '€' + s.fatturatoTotale.toLocaleString('it-IT');
+  document.getElementById('kpi-clienti').textContent    = s.totClienti;
+  document.getElementById('kpi-profilo').textContent    =
+    (PROFILO_ICONE[s.profiloTop] || '') + ' ' + (s.profiloTop.charAt(0).toUpperCase() + s.profiloTop.slice(1));
+
+  // ── KPI lista ────────────────────────────────────────
+  document.getElementById('kpi-medio').textContent       = '€' + s.fatturatoMedio.toLocaleString('it-IT');
+  document.getElementById('kpi-componenti').textContent  = s.totComponenti;
+  document.getElementById('kpi-accettati').textContent   = s.perStato.accettato || 0;
+  document.getElementById('kpi-bozze').textContent       = s.perStato.bozza     || 0;
+  document.getElementById('kpi-inviati').textContent     = s.perStato.inviato   || 0;
+  document.getElementById('kpi-rifiutati').textContent   = s.perStato.rifiutato || 0;
+
+  // ── Grafico mesi (bar + line) ─────────────────────────
+  const ctxMesi = document.getElementById('graficoMesi').getContext('2d');
+  if (chartMesi) chartMesi.destroy();
+  chartMesi = new Chart(ctxMesi, {
+    data: {
+      labels: s.perMese.map(m => m.label),
+      datasets: [
+        {
+          type: 'bar',
+          label: 'N° Preventivi',
+          data: s.perMese.map(m => m.count),
+          backgroundColor: 'rgba(99,102,241,0.7)',
+          borderRadius: 6,
+          yAxisID: 'y',
+        },
+        {
+          type: 'line',
+          label: 'Fatturato (€)',
+          data: s.perMese.map(m => m.fatturato),
+          borderColor: 'rgba(16,185,129,1)',
+          backgroundColor: 'rgba(16,185,129,0.1)',
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: 'rgba(16,185,129,1)',
+          yAxisID: 'y1',
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y:  { type: 'linear', position: 'left',  title: { display: true, text: 'Preventivi' }, beginAtZero: true, ticks: { stepSize: 1 } },
+        y1: { type: 'linear', position: 'right', title: { display: true, text: 'Fatturato (€)' }, beginAtZero: true, grid: { drawOnChartArea: false } },
+      },
+    },
+  });
+
+  // ── Grafico profilo (donut) ───────────────────────────
+  const profiloLabel  = Object.keys(s.perProfilo);
+  const profiloValori = Object.values(s.perProfilo);
+  const profiloColori = profiloLabel.map(p => PROFILO_COLORI[p] || 'rgba(200,200,200,0.8)');
+
+  const ctxProfilo = document.getElementById('graficoProfilo').getContext('2d');
+  if (chartProfilo) chartProfilo.destroy();
+
+  if (profiloLabel.length === 0) {
+    document.getElementById('graficoProfilo').parentElement.innerHTML =
+      '<p class="text-muted text-center py-4">Nessun dato disponibile</p>';
+  } else {
+    chartProfilo = new Chart(ctxProfilo, {
+      type: 'doughnut',
+      data: {
+        labels: profiloLabel.map(p => (PROFILO_ICONE[p] || '') + ' ' + p.charAt(0).toUpperCase() + p.slice(1)),
+        datasets: [{ data: profiloValori, backgroundColor: profiloColori, borderWidth: 2 }],
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} preventivi` } },
+        },
+        cutout: '65%',
+      },
+    });
+
+    // Legenda custom
+    const legenda = document.getElementById('legenda-profilo');
+    legenda.innerHTML = profiloLabel.map((p, i) => `
+      <div class="d-flex align-items-center justify-content-between mb-1">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:12px;height:12px;border-radius:3px;background:${profiloColori[i]};"></div>
+          <span class="small">${PROFILO_ICONE[p] || ''} ${p.charAt(0).toUpperCase() + p.slice(1)}</span>
+        </div>
+        <span class="fw-bold small">${profiloValori[i]}</span>
+      </div>`).join('');
+  }
+
+  // ── Grafico stati (bar orizzontale) ───────────────────
+  const statiLabel  = Object.keys(s.perStato);
+  const statiValori = Object.values(s.perStato);
+  const statiColori = statiLabel.map(k => STATO_COLORI[k] || 'rgba(200,200,200,0.8)');
+
+  const ctxStati = document.getElementById('graficoStati').getContext('2d');
+  if (chartStati) chartStati.destroy();
+  chartStati = new Chart(ctxStati, {
+    type: 'bar',
+    data: {
+      labels: statiLabel.map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+      datasets: [{
+        label: 'Preventivi',
+        data: statiValori,
+        backgroundColor: statiColori,
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { stepSize: 1 } },
+      },
+    },
+  });
+
+  // ── Ultimi preventivi ─────────────────────────────────
+  const lista = document.getElementById('lista-ultimi');
+  if (s.ultimi.length === 0) {
+    lista.innerHTML = `<li class="list-group-item text-muted text-center py-3">Nessun preventivo</li>`;
+  } else {
+    lista.innerHTML = s.ultimi.map(p => `
+      <li class="list-group-item px-3 py-2">
+        <a href="/preventivi/${p.id}" class="text-decoration-none">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-semibold small text-primary">${p.numero}</div>
+              <div class="text-muted" style="font-size:0.78rem;">${p.cliente}</div>
+            </div>
+            <div class="text-end">
+              <div class="fw-bold small">€${p.totale}</div>
+              <span class="badge bg-${STATO_BADGE[p.stato]}" style="font-size:0.65rem;">${p.stato}</span>
+            </div>
+          </div>
+          <div class="text-muted" style="font-size:0.72rem;">${p.data} · ${PROFILO_ICONE[p.profilo] || ''} ${p.profilo}</div>
+        </a>
+      </li>`).join('');
+  }
+}
+
+// Carica al load
+caricaStats();
+</script>
